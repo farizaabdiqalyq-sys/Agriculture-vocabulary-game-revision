@@ -16,6 +16,8 @@
         body {
             font-family: 'Nunito', sans-serif;
             background:
+                linear-gradient(rgba(16, 38, 28, 0.58), rgba(12, 28, 22, 0.72)),
+                url('bg.jpg') center / cover no-repeat fixed,
                 radial-gradient(ellipse at 50% -10%, rgba(255, 224, 150, 0.38) 0%, rgba(255, 190, 90, 0.14) 28%, transparent 55%),
                 radial-gradient(circle at 15% 85%, rgba(46, 196, 182, 0.16) 0%, transparent 40%),
                 radial-gradient(circle at 85% 80%, rgba(244, 140, 6, 0.16) 0%, transparent 40%),
@@ -25,6 +27,34 @@
             margin: 0;
             overflow-x: hidden;
             position: relative;
+        }
+        /* Круглые аватарки для локальных картинок roz.png и fink.jpg */
+        .avatar-slot {
+            width: 66px;
+            height: 66px;
+            border-radius: 50%;
+            object-fit: cover;
+            display: block;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+            background: #132c22;
+        }
+        .avatar-slot-roz {
+            border: 3px solid #80ffdb;
+            box-shadow: 0 0 16px rgba(128, 255, 219, 0.55), 0 8px 20px rgba(0, 0, 0, 0.45);
+        }
+        .avatar-slot-fink {
+            border: 3px solid #ffba08;
+            box-shadow: 0 0 16px rgba(255, 186, 8, 0.55), 0 8px 20px rgba(0, 0, 0, 0.45);
+        }
+        .avatar-fallback {
+            width: 66px;
+            height: 66px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
         }
 
         .font-display {
@@ -334,14 +364,14 @@
                             <circle cx="31" cy="17" r="2.2" fill="#2ec4b6"/>
                             <!-- Корпус (наклон назад, тянет лозу) -->
                             <path d="M29 30 L18 52" stroke="#dbe6e0" stroke-width="15" stroke-linecap="round"/>
-                            <path d="M24 38 L19 49" stroke="#2ec4b6" stroke-width="3" stroke-linecap="round" opacity="0.7"/>
-                            <!-- Ноги -->
-                            <path d="M18 53 L10 68" stroke="#4a5d54" stroke-width="6" stroke-linecap="round"/>
-                            <path d="M21 52 L32 67" stroke="#4a5d54" stroke-width="6" stroke-linecap="round"/>
-                            <!-- Рука тянет лозу -->
-                            <path d="M28 36 L52 40" stroke="#c5d6cd" stroke-width="6" stroke-linecap="round"/>
-                            <circle cx="53" cy="40" r="3.5" fill="#2ec4b6"/>
-                        </svg>
+                    <!-- ПЕРСОНАЖ 1: РОЗ (локальный файл roz.png с запасным вариантом) -->
+                    <div id="char1" class="z-10 flex items-center -mr-2">
+                        <img src="roz.png" alt="Роз"
+                             class="avatar-slot avatar-slot-roz"
+                             onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                        <div class="avatar-fallback avatar-slot-roz" style="display:none; background: linear-gradient(135deg, #1b4332, #2ec4b6);" title="Роз">
+                            🤖
+                        </div>
                     </div>
 
                     <!-- ПЛЕТЁНАЯ ЛЕСНАЯ ЛОЗА -->
@@ -379,14 +409,14 @@
                             <circle cx="36.8" cy="17.2" r="0.8" fill="#ffffff"/>
                             <!-- Тело (наклон назад) -->
                             <path d="M28 31 L18 52" stroke="#f48c06" stroke-width="14" stroke-linecap="round"/>
-                            <path d="M29 35 L23 48" stroke="#fff3d6" stroke-width="5" stroke-linecap="round" opacity="0.85"/>
-                            <!-- Лапки -->
-                            <path d="M18 53 L10 67" stroke="#7f2c00" stroke-width="5.5" stroke-linecap="round"/>
-                            <path d="M21 52 L32 67" stroke="#7f2c00" stroke-width="5.5" stroke-linecap="round"/>
-                            <!-- Лапа тянет лозу -->
-                            <path d="M28 36 L52 40" stroke="#f48c06" stroke-width="5.5" stroke-linecap="round"/>
-                            <circle cx="53" cy="40" r="3.2" fill="#5c2a0d"/>
-                        </svg>
+                    <!-- ПЕРСОНАЖ 2: ФИНК (локальный файл fink.jpg с запасным вариантом) -->
+                    <div id="char2" class="z-10 flex items-center -ml-2">
+                        <img src="fink.jpg" alt="Финк"
+                             class="avatar-slot avatar-slot-fink"
+                             onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                        <div class="avatar-fallback avatar-slot-fink" style="display:none; background: linear-gradient(135deg, #5c2a0d, #f48c06);" title="Финк">
+                            🦊
+                        </div>
                     </div>
                 </div>
             </div>
