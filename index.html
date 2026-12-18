@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Дикий робот — IELTS Перетягивание лозы</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@600;700&family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background:
+                radial-gradient(ellipse at 50% -10%, rgba(255, 224, 150, 0.38) 0%, rgba(255, 190, 90, 0.14) 28%, transparent 55%),
+                radial-gradient(circle at 15% 85%, rgba(46, 196, 182, 0.16) 0%, transparent 40%),
+                radial-gradient(circle at 85% 80%, rgba(244, 140, 6, 0.16) 0%, transparent 40%),
+                linear-gradient(180deg, #4a7c59 0%, #2d5a43 42%, #1a3c2f 100%);
+            color: #f4f7f2;
+            min-height: 100vh;
+            margin: 0;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        .font-display {
+            font-family: 'Comfortaa', cursive;
+        }
+
+        /* Декоративные фоновые силуэты деревьев */
+        .forest-bg {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        /* Парящие светящиеся пылинки / лесная пыльца */
+        .firefly {
+            position: fixed;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 1;
+            background: radial-gradient(circle, rgba(255, 245, 190, 0.95) 0%, rgba(128, 255, 219, 0.5) 45%, transparent 100%);
+            box-shadow: 0 0 12px rgba(255, 238, 160, 0.8);
+            animation: floatPollen linear infinite;
+        }
+
+        @keyframes floatPollen {
+            0% { transform: translateY(0) translateX(0) scale(0.7); opacity: 0; }
+            20% { opacity: 0.85; }
+            80% { opacity: 0.7; }
+            100% { transform: translateY(-100vh) translateX(35px) scale(1.1); opacity: 0; }
+        }
+
+        /* Матовое стекло / гладкий камень / пергамент */
+        .stone-panel {
+            background: rgba(246, 244, 236, 0.12);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1.5px solid rgba(255, 248, 220, 0.25);
+            box-shadow: 0 16px 40px rgba(10, 26, 20, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+        }
+
+        .parchment-card {
+            background: linear-gradient(180deg, rgba(252, 249, 240, 0.95) 0%, rgba(238, 233, 218, 0.94) 100%);
+            border: 2px solid rgba(163, 184, 153, 0.8);
+            box-shadow: 0 12px 30px rgba(10, 28, 20, 0.28), inset 0 2px 0 rgba(255, 255, 255, 0.8);
+            color: #1f3328;
+        }
+
+        /* Плетёная лесная лоза вместо обычного каната */
+        .vine-texture {
+            background:
+                repeating-linear-gradient(
+                    45deg,
+                    #3f6a34,
+                    #3f6a34 9px,
+                    #5c8d3f 9px,
+                    #5c8d3f 18px
+                );
+            border: 1.5px solid #2b4c24;
+            box-shadow: 0 5px 12px rgba(10, 25, 15, 0.45), inset 0 2px 3px rgba(210, 245, 160, 0.35);
+        }
+
+        .tug-transition {
+            transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        @keyframes pullLeft {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-6px) rotate(-6deg); }
+        }
+        @keyframes pullRight {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-6px) rotate(6deg); }
+        }
+        .animate-pull-left { animation: pullLeft 0.38s ease-in-out 2; }
+        .animate-pull-right { animation: pullRight 0.38s ease-in-out 2; }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-6px); }
+            40% { transform: translateX(6px); }
+            60% { transform: translateX(-4px); }
+            80% { transform: translateX(4px); }
+        }
+        .animate-shake { animation: shake 0.35s ease-in-out; }
+
+        @keyframes popIn {
+            0% { transform: scale(0.9); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop { animation: popIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+        /* Падающие лесные листочки при победе */
+        .leaf-confetti {
+            position: fixed;
+            top: -24px;
+            z-index: 100;
+            pointer-events: none;
+            animation: leafFall linear forwards;
+        }
+        @keyframes leafFall {
+            0% { transform: translateY(0) rotate(0deg) translateX(0); opacity: 1; }
+            50% { transform: translateY(52vh) rotate(180deg) translateX(25px); opacity: 0.95; }
+            100% { transform: translateY(108vh) rotate(420deg) translateX(-20px); opacity: 0.2; }
+        }
+
+        /* Кнопки ответов */
+        .opt-btn {
+            transition: transform 0.12s ease, background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+        }
+        .opt-btn:active:not(:disabled) {
+            transform: scale(0.97);
+        }
+
+        .freeze-overlay {
+            backdrop-filter: blur(5px);
+            background: rgba(20, 42, 34, 0.72);
+        }
+
+        /* Светящееся кольцо вокруг цветка */
+        @keyframes softGlow {
+            0%, 100% { box-shadow: 0 0 8px rgba(255, 224, 102, 0.7), 0 0 16px rgba(128, 255, 219, 0.4); }
+            50% { box-shadow: 0 0 14px rgba(255, 224, 102, 1), 0 0 24px rgba(128, 255, 219, 0.8); }
+        }
+        .flower-glow { animation: softGlow 2.2s ease-in-out infinite; }
+    </style>
+</head>
+<body class="flex flex-col justify-between min-h-screen">
+
+    <!-- ФОНОВЫЕ СИЛУЭТЫ ЛЕСА (SVG) -->
+    <div class="forest-bg">
+        <svg class="w-full h-full opacity-25" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice">
+            <!-- Дальние мягкие холмы -->
+            <path d="M0,650 Q320,560 720,630 T1440,600 L1440,900 L0,900 Z" fill="#1b4332"/>
+            <path d="M0,730 Q420,650 860,740 T1440,690 L1440,900 L0,900 Z" fill="#122d22"/>
+            <!-- Силуэты елей/сосен слева -->
+            <polygon points="80,820 130,520 180,820" fill="#153528"/>
+            <polygon points="150,860 215,470 280,860" fill="#0f291f"/>
+            <polygon points="20,880 65,610 110,880" fill="#0d2219"/>
+            <!-- Силуэты елей/сосен справа -->
+            <polygon points="1220,840 1280,500 1340,840" fill="#153528"/>
+            <polygon points="1310,880 1375,460 1440,880" fill="#0f291f"/>
+            <polygon points="1160,880 1205,630 1250,880" fill="#0d2219"/>
+        </svg>
+    </div>
+
+    <!-- КОНТЕЙНЕР ДЛЯ ПАРЯЩЕЙ ПЫЛЬЦЫ -->
+    <div id="pollenLayer" class="forest-bg"></div>
+
+    <!-- ВЕРХНЯЯ ПАНЕЛЬ -->
+    <header class="relative z-30 w-full px-4 py-2.5 bg-[#122b21]/75 border-b border-amber-200/20 flex items-center justify-between gap-2 sticky top-0 backdrop-blur-md">
+        <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-full bg-gradient-to-br from-[#80ffdb] to-[#2ec4b6] flex items-center justify-center shadow-[0_0_12px_rgba(128,255,219,0.5)] text-lg">
+                🌿
+            </div>
+            <div>
+                <h1 class="font-display text-sm sm:text-base font-bold tracking-tight text-amber-50 leading-none">
+                    Дикий робот • IELTS Battle
+                </h1>
+                <p class="text-[10px] sm:text-xs text-emerald-200/80 font-semibold mt-0.5">
+                    Перетягивание лесной лозы • 2 игрока
+                </p>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+            <button id="muteBtn" title="Звук" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-amber-100/25 text-xs sm:text-sm font-bold text-amber-50 transition">
+                🔊 Звук
+            </button>
+            <button id="homeBtn" class="hidden px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-amber-100/25 text-xs sm:text-sm font-bold text-amber-50 transition">
+                🍃 Меню
+            </button>
+        </div>
+    </header>
+
+    <!-- СТАРТОВЫЙ ЭКРАН -->
+    <main id="startScreen" class="relative z-10 flex-1 flex items-center justify-center p-4">
+        <div class="w-full max-w-2xl stone-panel rounded-[2rem] p-6 sm:p-8 animate-pop">
+            <div class="text-center mb-6">
+                <div class="inline-flex items-center justify-center gap-3 mb-3 px-4 py-1.5 rounded-full bg-[#132c22]/70 border border-amber-200/30 text-xs sm:text-sm font-extrabold">
+                    <span class="text-[#80ffdb]">🤖 Команда Роз</span>
+                    <span class="text-amber-200/60">VS</span>
+                    <span class="text-[#ffba08]">🦊 Команда Финк</span>
+                </div>
+                <h2 class="font-display text-2xl sm:text-4xl font-bold text-amber-50 mb-2 drop-shadow-sm">
+                    Перетягивание лозы
+                </h2>
+                <p class="text-emerald-100/90 text-sm sm:text-base max-w-xl mx-auto">
+                    Сразитесь в знании лексики IELTS на лесной поляне! При каждом запуске и обновлении все слова и варианты ответов перемешиваются.
+                </p>
+            </div>
+
+            <!-- Выбор режима -->
+            <div class="mb-6">
+                <label class="block text-xs uppercase tracking-wider font-extrabold text-amber-200/90 mb-2.5">
+                    Выберите режим заданий:
+                </label>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5" id="modeSelector">
+                    <button data-mode="all" class="mode-btn active p-3.5 rounded-2xl border-2 border-[#80ffdb] bg-[#2ec4b6]/25 text-left transition">
+                        <div class="font-extrabold text-white text-sm sm:text-base">✨ Все задания (Микс)</div>
+                        <div class="text-xs text-emerald-100/80 mt-0.5">Все 52 вопроса из всех категорий</div>
+                    </button>
+                    <button data-mode="terms" class="mode-btn p-3.5 rounded-2xl border-2 border-white/15 bg-[#132c22]/50 hover:border-amber-200/50 text-left transition">
+                        <div class="font-extrabold text-white text-sm sm:text-base">🌾 Термины и коллокации</div>
+                        <div class="text-xs text-emerald-100/70 mt-0.5">Задания 2A и 2B (11 вопросов)</div>
+                    </button>
+                    <button data-mode="ielts" class="mode-btn p-3.5 rounded-2xl border-2 border-white/15 bg-[#132c22]/50 hover:border-amber-200/50 text-left transition">
+                        <div class="font-extrabold text-white text-sm sm:text-base">📘 Словарь IELTS</div>
+                        <div class="text-xs text-emerald-100/70 mt-0.5">Значения и синонимы (20 слов)</div>
+                    </button>
+                    <button data-mode="translation" class="mode-btn p-3.5 rounded-2xl border-2 border-white/15 bg-[#132c22]/50 hover:border-amber-200/50 text-left transition">
+                        <div class="font-extrabold text-white text-sm sm:text-base">🌍 Перевод (EN → RU)</div>
+                        <div class="text-xs text-emerald-100/70 mt-0.5">Фразы и парафразы (21 слово)</div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Шаги до победы -->
+            <div class="mb-6">
+                <label class="block text-xs uppercase tracking-wider font-extrabold text-amber-200/90 mb-2.5">
+                    Шагов до победы:
+                </label>
+                <div class="flex gap-2.5" id="targetSelector">
+                    <button data-target="5" class="target-btn flex-1 py-2.5 rounded-xl border-2 border-[#ffba08] bg-[#f48c06]/30 font-black text-white transition">
+                        5 шагов
+                    </button>
+                    <button data-target="7" class="target-btn flex-1 py-2.5 rounded-xl border-2 border-white/15 bg-[#132c22]/50 hover:border-amber-200/50 font-bold text-emerald-100 transition">
+                        7 шагов
+                    </button>
+                    <button data-target="10" class="target-btn flex-1 py-2.5 rounded-xl border-2 border-white/15 bg-[#132c22]/50 hover:border-amber-200/50 font-bold text-emerald-100 transition">
+                        10 шагов
+                    </button>
+                </div>
+            </div>
+
+            <!-- Подсказки по управлению -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6 text-xs">
+                <div class="p-3 rounded-2xl bg-[#1b4332]/75 border border-[#2ec4b6]/50">
+                    <div class="font-extrabold text-[#80ffdb] mb-1">🤖 Игрок 1 — Роз (Лесной свет)</div>
+                    <div class="text-emerald-100/90">Тап/клик слева или клавиши <kbd class="px-1.5 py-0.5 bg-black/30 rounded border border-emerald-300/30 font-mono">A</kbd> <kbd class="px-1.5 py-0.5 bg-black/30 rounded border border-emerald-300/30 font-mono">S</kbd> <kbd class="px-1.5 py-0.5 bg-black/30 rounded border border-emerald-300/30 font-mono">D</kbd> <kbd class="px-1.5 py-0.5 bg-black/30 rounded border border-emerald-300/30 font-mono">F</kbd> (или <kbd class="px-1 bg-black/30 rounded">1-4</kbd>)</div>
+                </div>
+                <div class="p-3 rounded-2xl bg-[#5c2a0d]/60 border border-[#f48c06]/50">
+                    <div class="font-extrabold text-[#ffba08] mb-1">🦊 Игрок 2 — Финк (Осенний закат)</div>
+                    <div class="text-amber-100/90">Тап/клик справа или клавиши <kbd class="px-1.5 py-0.5 bg-black/30 rounded border border-amber-300/30 font-mono">J</kbd> <kbd class="px-1.5 py-0.5 bg-black/30 rounded border border-amber-300/30 font-mono">K</kbd> <kbd class="px-1.5 py-0.5 bg-black/30 rounded border border-amber-300/30 font-mono">L</kbd> <kbd class="px-1.5 py-0.5 bg-black/30 rounded border border-amber-300/30 font-mono">;</kbd></div>
+                </div>
+            </div>
+
+            <button id="startBtn" class="w-full py-4 rounded-2xl bg-gradient-to-r from-[#2ec4b6] via-[#52b788] to-[#f48c06] hover:brightness-110 active:scale-[0.98] font-display font-bold text-lg sm:text-xl text-white shadow-xl transition">
+                НАЧАТЬ ПУТЕШЕСТВИЕ 🌿
+            </button>
+        </div>
+    </main>
+
+    <!-- ИГРОВОЙ ЭКРАН -->
+    <main id="gameScreen" class="relative z-10 hidden flex-1 flex flex-col w-full max-w-7xl mx-auto px-2 sm:px-4 py-2 sm:py-3 gap-2.5 sm:gap-3">
+
+        <!-- АРЕНА ПЕРЕТЯГИВАНИЯ ЛОЗЫ -->
+        <section class="w-full stone-panel rounded-3xl p-3 sm:p-4 relative overflow-hidden">
+            <!-- Счётчики -->
+            <div class="flex items-center justify-between mb-2 px-1">
+                <div class="flex items-center gap-2">
+                    <span class="w-3 h-3 rounded-full bg-[#80ffdb] shadow-[0_0_10px_#80ffdb]"></span>
+                    <span class="font-extrabold text-[#80ffdb] text-sm sm:text-base">Роз</span>
+                    <span id="score1" class="px-2.5 py-0.5 rounded-full bg-[#1b4332]/90 border border-[#2ec4b6]/60 text-[#80ffdb] font-black text-sm">0</span>
+                </div>
+                <div class="px-3 py-0.5 rounded-full bg-black/25 border border-amber-200/25">
+                    <span id="roundInfo" class="text-[11px] sm:text-xs font-extrabold text-amber-100 uppercase tracking-wider">Раунд 1</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span id="score2" class="px-2.5 py-0.5 rounded-full bg-[#5c2a0d]/90 border border-[#f48c06]/60 text-[#ffba08] font-black text-sm">0</span>
+                    <span class="font-extrabold text-[#ffba08] text-sm sm:text-base">Финк</span>
+                    <span class="w-3 h-3 rounded-full bg-[#ffba08] shadow-[0_0_10px_#ffba08]"></span>
+                </div>
+            </div>
+
+            <!-- Лесная поляна с лозой -->
+            <div class="relative w-full h-24 sm:h-28 rounded-2xl border border-amber-100/20 flex items-center overflow-hidden"
+                 style="background: linear-gradient(180deg, rgba(255,224,150,0.12) 0%, rgba(26,60,47,0.65) 68%, rgba(35,58,34,0.9) 100%);">
+
+                <!-- Зоны победы -->
+                <div class="absolute left-0 top-0 bottom-0 w-[12%] bg-[#2ec4b6]/20 border-r-2 border-dashed border-[#80ffdb]/60 flex items-center justify-center">
+                    <span class="text-[10px] font-black text-[#80ffdb] -rotate-90 sm:rotate-0 tracking-widest">WIN</span>
+                </div>
+                <div class="absolute right-0 top-0 bottom-0 w-[12%] bg-[#f48c06]/20 border-l-2 border-dashed border-[#ffba08]/60 flex items-center justify-center">
+                    <span class="text-[10px] font-black text-[#ffba08] rotate-90 sm:rotate-0 tracking-widest">WIN</span>
+                </div>
+
+                <!-- Центральная черта -->
+                <div class="absolute left-1/2 top-2 bottom-2 w-0.5 bg-amber-100/35 -translate-x-1/2 rounded-full"></div>
+
+                <!-- Движущаяся сцена: Роз + лесная лоза + цветок + Финк -->
+                <div id="ropeGroup" class="tug-transition relative w-full flex items-center justify-center" style="transform: translateX(0%);">
+
+                    <!-- ПЕРСОНАЖ 1: МИЛЫЙ ДИКИЙ РОБОТ (РОЗ) -->
+                    <div id="char1" class="z-10 flex items-center -mr-2">
+                        <svg width="64" height="72" viewBox="0 0 70 76" class="drop-shadow-xl">
+                            <!-- Веточка с листочками на плече -->
+                            <path d="M18 30 Q10 22 8 15" stroke="#5c4033" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                            <ellipse cx="7" cy="14" rx="5" ry="3" transform="rotate(-35 7 14)" fill="#74c69d"/>
+                            <ellipse cx="14" cy="20" rx="4" ry="2.5" transform="rotate(20 14 20)" fill="#52b788"/>
+                            <!-- Голова (округлая, бело-серая) -->
+                            <ellipse cx="32" cy="18" rx="14" ry="12" fill="#e5ece8" stroke="#6b8075" stroke-width="2"/>
+                            <!-- Бирюзовый светящийся визор и глаза -->
+                            <rect x="26" y="12" width="17" height="10" rx="5" fill="#132c22"/>
+                            <circle cx="38" cy="17" r="3" fill="#80ffdb"/>
+                            <circle cx="31" cy="17" r="2.2" fill="#2ec4b6"/>
+                            <!-- Корпус (наклон назад, тянет лозу) -->
+                            <path d="M29 30 L18 52" stroke="#dbe6e0" stroke-width="15" stroke-linecap="round"/>
+                            <path d="M24 38 L19 49" stroke="#2ec4b6" stroke-width="3" stroke-linecap="round" opacity="0.7"/>
+                            <!-- Ноги -->
+                            <path d="M18 53 L10 68" stroke="#4a5d54" stroke-width="6" stroke-linecap="round"/>
+                            <path d="M21 52 L32 67" stroke="#4a5d54" stroke-width="6" stroke-linecap="round"/>
+                            <!-- Рука тянет лозу -->
+                            <path d="M28 36 L52 40" stroke="#c5d6cd" stroke-width="6" stroke-linecap="round"/>
+                            <circle cx="53" cy="40" r="3.5" fill="#2ec4b6"/>
+                        </svg>
+                    </div>
+
+                    <!-- ПЛЕТЁНАЯ ЛЕСНАЯ ЛОЗА -->
+                    <div class="relative w-36 sm:w-64 md:w-96 h-4 vine-texture rounded-full flex items-center justify-center">
+                        <!-- Листочки на лозе -->
+                        <svg class="absolute -top-2.5 left-[22%]" width="18" height="12" viewBox="0 0 18 12">
+                            <path d="M1,11 Q9,-2 17,5 Q9,12 1,11Z" fill="#74c69d" stroke="#2b4c24" stroke-width="1"/>
+                        </svg>
+                        <svg class="absolute -bottom-2.5 right-[22%] rotate-180" width="18" height="12" viewBox="0 0 18 12">
+                            <path d="M1,11 Q9,-2 17,5 Q9,12 1,11Z" fill="#a7c957" stroke="#2b4c24" stroke-width="1"/>
+                        </svg>
+
+                        <!-- Светящаяся отметка-цветочек посередине -->
+                        <div class="w-7 h-7 rounded-full bg-[#fff3b0] border-2 border-[#f48c06] flex items-center justify-center text-sm flower-glow z-10">
+                            🌼
+                        </div>
+                    </div>
+
+                    <!-- ПЕРСОНАЖ 2: ЛЕСНОЙ ЛИСЁНОК (ФИНК) -->
+                    <div id="char2" class="z-10 flex items-center -ml-2">
+                        <svg width="64" height="72" viewBox="0 0 70 76" class="drop-shadow-xl scale-x-[-1]">
+                            <!-- Пушистый хвост -->
+                            <path d="M16 52 Q2 44 6 28 Q14 34 22 48 Z" fill="#e85d04" stroke="#7f2c00" stroke-width="1.5"/>
+                            <path d="M6 28 Q10 31 12 37 Q7 35 6 28Z" fill="#fff8e8"/>
+                            <!-- Ушки -->
+                            <polygon points="22,12 18,2 30,9" fill="#f48c06" stroke="#7f2c00" stroke-width="1.5"/>
+                            <polygon points="34,10 37,1 43,12" fill="#f48c06" stroke="#7f2c00" stroke-width="1.5"/>
+                            <!-- Голова -->
+                            <ellipse cx="32" cy="20" rx="13" ry="11" fill="#f48c06" stroke="#7f2c00" stroke-width="1.8"/>
+                            <!-- Светлая щёчка и мордочка -->
+                            <path d="M28 24 Q38 28 45 21 Q38 18 28 24Z" fill="#fff3d6"/>
+                            <circle cx="45" cy="21" r="2.2" fill="#1f140d"/>
+                            <!-- Глаз -->
+                            <circle cx="36" cy="18" r="2.3" fill="#1f140d"/>
+                            <circle cx="36.8" cy="17.2" r="0.8" fill="#ffffff"/>
+                            <!-- Тело (наклон назад) -->
+                            <path d="M28 31 L18 52" stroke="#f48c06" stroke-width="14" stroke-linecap="round"/>
+                            <path d="M29 35 L23 48" stroke="#fff3d6" stroke-width="5" stroke-linecap="round" opacity="0.85"/>
+                            <!-- Лапки -->
+                            <path d="M18 53 L10 67" stroke="#7f2c00" stroke-width="5.5" stroke-linecap="round"/>
+                            <path d="M21 52 L32 67" stroke="#7f2c00" stroke-width="5.5" stroke-linecap="round"/>
+                            <!-- Лапа тянет лозу -->
+                            <path d="M28 36 L52 40" stroke="#f48c06" stroke-width="5.5" stroke-linecap="round"/>
+                            <circle cx="53" cy="40" r="3.2" fill="#5c2a0d"/>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Шкала прогресса (листочки/точки) -->
+            <div class="mt-2.5 flex items-center gap-1.5 justify-center" id="stepDots"></div>
+        </section>
+
+        <!-- КАРТОЧКА ВОПРОСА (ГЛАДКИЙ КАМЕНЬ / ПЕРГАМЕНТ) -->
+        <section id="questionCard" class="w-full parchment-card rounded-3xl p-4 sm:p-5 text-center">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#2d5a43]/15 border border-[#4a7c59]/40 text-[#2d5a43] text-xs font-extrabold mb-2">
+                <span id="qCategory">Категория</span>
+            </div>
+            <h3 id="qPrompt" class="font-display text-lg sm:text-2xl md:text-3xl font-bold text-[#1a3326] leading-snug max-w-4xl mx-auto">
+                Загрузка вопроса...
+            </h3>
+            <p id="qSub" class="text-xs sm:text-sm font-semibold text-[#4a6b56] mt-1.5 min-h-[1.25rem]"></p>
+        </section>
+
+        <!-- ПАНЕЛИ ДВУХ ИГРОКОВ -->
+        <section class="flex-1 grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4 items-stretch">
+
+            <!-- ИГРОК 1: РОЗ (ЛЕСНОЙ СВЕТ) -->
+            <div id="panel1" class="relative stone-panel border-2 border-[#2ec4b6]/50 rounded-3xl p-3 sm:p-4 flex flex-col justify-between overflow-hidden">
+                <div class="flex items-center justify-between mb-2.5">
+                    <span class="font-extrabold text-[#80ffdb] text-sm sm:text-base">🤖 Роз — Выберите ответ</span>
+                    <span class="hidden sm:inline-block text-[11px] text-emerald-100/80 font-mono bg-black/25 px-2 py-0.5 rounded-lg">A S D F</span>
+                </div>
+                <div id="options1" class="grid grid-cols-1 gap-2 sm:gap-2.5 flex-1"></div>
+
+                <!-- Оверлей ошибки -->
+                <div id="freeze1" class="hidden freeze-overlay absolute inset-0 z-20 flex flex-col items-center justify-center rounded-3xl">
+                    <span class="text-4xl mb-1">🍂</span>
+                    <span class="font-display font-bold text-amber-300 text-lg">Мимо!</span>
+                    <span class="text-xs text-emerald-100 font-bold">Пауза 1.5 сек...</span>
+                </div>
+            </div>
+
+            <!-- ИГРОК 2: ФИНК (ОСЕННИЙ ЗАКАТ) -->
+            <div id="panel2" class="relative stone-panel border-2 border-[#f48c06]/50 rounded-3xl p-3 sm:p-4 flex flex-col justify-between overflow-hidden">
+                <div class="flex items-center justify-between mb-2.5">
+                    <span class="font-extrabold text-[#ffba08] text-sm sm:text-base">🦊 Финк — Выберите ответ</span>
+                    <span class="hidden sm:inline-block text-[11px] text-amber-100/80 font-mono bg-black/25 px-2 py-0.5 rounded-lg">J K L ;</span>
+                </div>
+                <div id="options2" class="grid grid-cols-1 gap-2 sm:gap-2.5 flex-1"></div>
+
+                <!-- Оверлей ошибки -->
+                <div id="freeze2" class="hidden freeze-overlay absolute inset-0 z-20 flex flex-col items-center justify-center rounded-3xl">
+                    <span class="text-4xl mb-1">🍂</span>
+                    <span class="font-display font-bold text-amber-300 text-lg">Мимо!</span>
+                    <span class="text-xs text-amber-100 font-bold">Пауза 1.5 сек...</span>
+                </div>
+            </div>
+
+        </section>
+    </main>
+
+    <!-- ЭКРАН ПОБЕДЫ -->
+    <div id="winModal" class="hidden fixed inset-0 z-50 bg-[#0e221a]/85 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="w-full max-w-md parchment-card rounded-[2rem] p-6 sm:p-8 text-center animate-pop">
+            <div class="text-6xl mb-2">🌿🏆🌿</div>
+            <h2 id="winTitle" class="font-display text-2xl sm:text-3xl font-bold text-[#1a3326] mb-2">
+                Победа!
+            </h2>
+            <p id="winSub" class="text-[#3d5a47] font-semibold text-sm sm:text-base mb-5">
+                Лес аплодирует победителю!
+            </p>
+            <div class="flex justify-center gap-6 mb-6 p-4 rounded-2xl bg-[#2d5a43]/10 border border-[#4a7c59]/30">
+                <div>
+                    <div class="text-xs text-[#1b4332] font-extrabold">🤖 Роз</div>
+                    <div id="finalScore1" class="text-3xl font-black text-[#0f766e]">0</div>
+                </div>
+                <div class="w-px bg-[#4a7c59]/30"></div>
+                <div>
+                    <div class="text-xs text-[#7f2c00] font-extrabold">🦊 Финк</div>
+                    <div id="finalScore2" class="text-3xl font-black text-[#c2410c]">0</div>
+                </div>
+            </div>
+            <div class="flex flex-col gap-2.5">
+                <button id="replayBtn" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-[#2ec4b6] to-[#4a7c59] hover:brightness-110 font-display font-bold text-white text-base shadow-lg transition">
+                    🔀 Играть снова (Shuffle)
+                </button>
+                <button id="menuFromWinBtn" class="w-full py-3 rounded-2xl bg-[#1a3c2f]/15 hover:bg-[#1a3c2f]/25 font-bold text-[#1a3c2f] text-sm transition">
+                    Вернуться в меню
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* =========================================================
+           ГЕНЕРАЦИЯ ПАРЯЩЕЙ ЛЕСНОЙ ПЫЛЬЦЫ
+        ========================================================= */
+        function createPollen() {
+            const layer = document.getElementById('pollenLayer');
+            for (let i = 0; i < 22; i++) {
+                const p = document.createElement('div');
+                p.className = 'firefly';
+                const size = Math.random() * 5 + 3;
+                p.style.width = size + 'px';
+                p.style.height = size + 'px';
+                p.style.left = Math.random() * 100 + 'vw';
+                p.style.top = (Math.random() * 100 + 20) + 'vh';
+                p.style.animationDuration = (Math.random() * 12 + 10) + 's';
+                p.style.animationDelay = (Math.random() * 10) + 's';
+                layer.appendChild(p);
+            }
+        }
+        createPollen();
+
+        /* =========================================================
+           БАЗА ВОПРОСОВ (сохранены все слова со скриншотов)
+        ========================================================= */
+        const QUESTION_BANK = [
+            // --- 2A. Match the terms with their meanings ---
+            { category: 'terms', categoryLabel: '🌾 2A. Термин по определению', prompt: 'money the government gives to support farmers', sub: 'Выберите правильный сельскохозяйственный термин', answer: 'farm subsidy', distractors: ['crop yield', 'soil erosion', 'topsoil', 'crop residues', 'leave land fallow'] },
+            { category: 'terms', categoryLabel: '🌾 2A. Термин по определению', prompt: 'the amount of a crop produced on a given area of land', sub: 'Выберите правильный сельскохозяйственный термин', answer: 'crop yield', distractors: ['farm subsidy', 'soil erosion', 'topsoil', 'crop residues', 'leave land fallow'] },
+            { category: 'terms', categoryLabel: '🌾 2A. Термин по определению', prompt: 'use a field without growing crops on it for a period of time', sub: 'Выберите правильный сельскохозяйственный термин', answer: 'leave land fallow', distractors: ['farm subsidy', 'crop yield', 'soil erosion', 'topsoil', 'crop residues'] },
+            { category: 'terms', categoryLabel: '🌾 2A. Термин по определению', prompt: 'the gradual loss of soil through wind, water or farming practices', sub: 'Выберите правильный сельскохозяйственный термин', answer: 'soil erosion', distractors: ['farm subsidy', 'crop yield', 'leave land fallow', 'topsoil', 'crop residues'] },
+            { category: 'terms', categoryLabel: '🌾 2A. Термин по определению', prompt: 'the upper layer of soil where plants grow', sub: 'Выберите правильный сельскохозяйственный термин', answer: 'topsoil', distractors: ['farm subsidy', 'crop yield', 'leave land fallow', 'soil erosion', 'crop residues'] },
+            { category: 'terms', categoryLabel: '🌾 2A. Термин по определению', prompt: 'parts of plants left over after harvesting', sub: 'Выберите правильный сельскохозяйственный термин', answer: 'crop residues', distractors: ['farm subsidy', 'crop yield', 'leave land fallow', 'soil erosion', 'topsoil'] },
+
+            // --- 2B. Complete the collocations ---
+            { category: 'terms', categoryLabel: '✍️ 2B. Дополните коллокацию', prompt: '____ farm subsidies by ending the payments completely.', sub: 'Выберите подходящий глагол', answer: 'scrap', distractors: ['contaminate', 'convert', 'diminish', 'exacerbate'] },
+            { category: 'terms', categoryLabel: '✍️ 2B. Дополните коллокацию', prompt: '____ water supplies when chemicals enter rivers or groundwater.', sub: 'Выберите подходящий глагол', answer: 'contaminate', distractors: ['scrap', 'convert', 'diminish', 'exacerbate'] },
+            { category: 'terms', categoryLabel: '✍️ 2B. Дополните коллокацию', prompt: '____ soil erosion by making an existing problem worse.', sub: 'Выберите подходящий глагол', answer: 'exacerbate', distractors: ['scrap', 'contaminate', 'convert', 'diminish'] },
+            { category: 'terms', categoryLabel: '✍️ 2B. Дополните коллокацию', prompt: '____ cropped land to meadow or forest.', sub: 'Выберите подходящий глагол', answer: 'convert', distractors: ['scrap', 'contaminate', 'diminish', 'exacerbate'] },
+            { category: 'terms', categoryLabel: '✍️ 2B. Дополните коллокацию', prompt: '____ soil productivity by reducing the land\'s ability to support crops.', sub: 'Выберите подходящий глагол', answer: 'diminish', distractors: ['scrap', 'contaminate', 'convert', 'exacerbate'] },
+
+            // --- IELTS Vocabulary table ---
+            { category: 'ielts', categoryLabel: '📘 Словарь IELTS: значение', prompt: 'inescapable', sub: 'Синонимы: unavoidable, inevitable', answer: 'impossible to avoid or ignore', distractors: ['having two parts or benefits', 'sufficient to cause death', 'to become more varied'] },
+            { category: 'ielts', categoryLabel: '📘 Словарь IELTS: значение', prompt: 'subsidise (subsidies)', sub: 'Синонимы: fund, grant', answer: 'to support financially, usually by a government', distractors: ['to make impure or poisonous', 'to abolish, cancel, or get rid of a policy', 'the total amount of crops produced'] },
+            { category: 'ielts', categoryLabel: '📘 Словарь IELTS: значение', prompt: 'exploitation', sub: 'Синонимы: overuse, depletion', answer: 'the overuse or unfair use of resources for profit', distractors: ['the cultivation of a single crop in a given area', 'something that motivates or encourages someone', 'after a particular thing has happened'] },
+            { category: 'ielts', categoryLabel: '📘 Словарь IELTS: значение', prompt: 'scrap (scrapping)', sub: 'Синонимы: abolish, eliminate', answer: 'to abolish, cancel, or get rid of a policy', distractors: ['to make a problem or bad situation worse', 'preparing and using land for growing crops', 'to become smaller or weaker'] },
+            { category: 'ielts', categoryLabel: '📘 Словарь IELTS: значение', prompt: 'two-fold', sub: 'Синонимы: double, dual', answer: 'having two parts or benefits', distractors: ['impossible to avoid or ignore', 'having a rational, modern outlook', 'sufficient to cause death'] },
+            { category: 'ielts', categoryLabel: '📘 Словарь IELTS: значение', prompt: 'vested interest', sub: 'Синонимы: personal stake, lobby', answer: 'a personal or financial reason for wanting something to happen', distractors: ['something that motivates or encourages someone', 'the overuse or unfair use of resources', 'farmland left unplanted to restore fertility'] },
+            { category: 'ielts', categoryLabel: '📘 Словарь IELTS: значение', prompt: 'cultivation / brought under the plough', sub: 'Синонимы: farming, tilling', answer: 'preparing and using land for growing crops', distractors: ['farmland left unplanted to restore fertility', 'the cultivation of a single crop', 'the total amount of crops produced'] },
+            { category: 'ielts', categoryLabel: '📘 Словарь IELTS: значение', prompt: 'yield(s)', sub: 'Синонимы: harvest, crop output', answer: 'the total amount of crops produced', distractors: ['to become more varied', 'to make impure or poisonous', 'able to continue over a long period'] },
+            { category: 'ielts', categoryLabel: '📘 Словарь IELTS: значение', prompt: 'contaminate', sub: 'Синонимы: pollute, poison, taint', answer: 'to make impure or poisonous', distractors: ['to support financially', 'to abolish or cancel a policy', 'to become smaller or weaker'] },
+            { category: 'ielts', categoryLabel: '📘 Словарь IELTS: значение', prompt: 'fallow (periods)', sub: 'Синонимы: uncultivated, resting', answer: 'farmland left unplanted to restore its fertility', distractors: ['preparing and using land for growing crops', 'the cultivation of a single crop in a given area', 'impossible to avoid or ignore'] },
+            { category: 'ielts', categoryLabel: '📘 Словарь IELTS: значение', prompt: 'exacerbate / aggravate', sub: 'Синонимы: worsen, intensify', answer: 'to make a problem or bad situation worse', distractors: ['to make something worse by adding to it', 'to abolish or get rid of a policy', 'having two parts or benefits'] },
+            { category: 'ielts', categoryLabel: '📘 Словарь IELTS: значение', prompt: 'monoculture', sub: 'Синоним: single-crop farming', answer: 'the cultivation of a single crop in a given area', distractors: ['to become more varied; produce different crops', 'farmland left unplanted to restore fertility', 'the overuse of resources for profit'] },
+            { category: 'ielts', categoryLabel: '📘 Словарь IELTS: значение', prompt: 'diminish / vanish', sub: 'Синонимы: decline, decrease', answer: 'to become smaller or weaker / disappear completely', distractors: ['after a particular thing has happened', 'sufficient to cause death', 'to make impure or poisonous'] },
+            { category: 'ielts', categoryLabel: '📘 Словарь IELTS: значение', prompt: 'subsequently', sub: 'Синонимы: afterwards, later, consequently', answer: 'after a particular thing has happened', distractors: ['having two parts or benefits', 'impossible to avoid or ignore', 'having a rational, modern outlook'] },
+            { category: 'ielts', categoryLabel: '📘 Словарь IELTS: значение', prompt: 'compound', sub: 'Синонимы: worsen, complicate', answer: 'to make something worse by adding to it', distractors: ['something that motivates or encourages someone', 'able to continue over a long period', 'to support financially'] },
+            { category: 'ielts', categoryLabel: '📘 Словарь IELTS: значение', prompt: 'diversify', sub: 'Синонимы: vary, broaden', answer: 'to become more varied; produce different types of crops', distractors: ['the cultivation of a single crop in a given area', 'to become smaller or weaker', 'preparing and using land for growing crops'] },
+            { category: 'ielts', categoryLabel: '📘 Словарь IELTS: значение', prompt: 'enlightened', sub: 'Синонимы: progressive, informed', answer: 'having a rational, modern, and well-informed outlook', distractors: ['impossible to avoid or ignore', 'sufficient to cause death', 'having two parts or benefits'] },
+            { category: 'ielts', categoryLabel: '📘 Словарь IELTS: значение', prompt: 'incentive', sub: 'Синонимы: motivation, encouragement', answer: 'something that motivates or encourages someone', distractors: ['a personal or financial reason for wanting something', 'the total amount of crops produced', 'the overuse of resources for profit'] },
+            { category: 'ielts', categoryLabel: '📘 Словарь IELTS: значение', prompt: 'lethal', sub: 'Синонимы: fatal, deadly, toxic', answer: 'sufficient to cause death', distractors: ['able to continue over a long period without damaging environment', 'impossible to avoid or ignore', 'having a rational, modern outlook'] },
+            { category: 'ielts', categoryLabel: '📘 Словарь IELTS: значение', prompt: 'sustainable', sub: 'Синонимы: viable, eco-friendly', answer: 'able to continue over a long period without damaging the environment', distractors: ['sufficient to cause death', 'to make impure or poisonous', 'the cultivation of a single crop'] },
+
+            // --- Перевод EN -> RU ---
+            { category: 'translation', categoryLabel: '🌍 Перевод EN → RU', prompt: 'consequences', sub: 'Синонимы: outcomes, repercussions', answer: 'последствия', distractors: ['компенсация', 'водные ресурсы', 'беспрецедентный'] },
+            { category: 'translation', categoryLabel: '🌍 Перевод EN → RU', prompt: 'water policies', sub: 'Синоним: water management strategies', answer: 'политика управления водными ресурсами', distractors: ['водные ресурсы', 'спрос на воду, потребность в воде', 'постепенно расширялись'] },
+            { category: 'translation', categoryLabel: '🌍 Перевод EN → RU', prompt: 'extend beyond', sub: 'Синонимы: go beyond, reach further than', answer: 'выходить за рамки', distractors: ['приводя к', 'успевать за, соответствовать темпам', 'резко возрос'] },
+            { category: 'translation', categoryLabel: '🌍 Перевод EN → RU', prompt: 'jeopardising', sub: 'Синонимы: endangering, putting at risk', answer: 'подвергая опасности', distractors: ['вынужденный переселиться', 'тесно переплетённый с', 'управлять, изменять, контролировать'] },
+            { category: 'translation', categoryLabel: '🌍 Перевод EN → RU', prompt: 'forced to move', sub: 'Синонимы: displaced, compelled to relocate', answer: 'вынужденный переселиться', distractors: ['подвергая опасности', 'предназначенный для', 'стремительно растущее население'] },
+            { category: 'translation', categoryLabel: '🌍 Перевод EN → RU', prompt: 'compensation', sub: 'Синонимы: reimbursement, financial settlement', answer: 'компенсация', distractors: ['последствия', 'промышленная революция', 'демографический взрыв'] },
+            { category: 'translation', categoryLabel: '🌍 Перевод EN → RU', prompt: 'human civilisation', sub: 'Синоним: human society', answer: 'человеческая цивилизация', distractors: ['промышленная революция', 'водные ресурсы', 'принесли значительную пользу'] },
+            { category: 'translation', categoryLabel: '🌍 Перевод EN → RU', prompt: 'entwined with', sub: 'Синонимы: closely connected with, intertwined with', answer: 'тесно переплетённый с', distractors: ['предназначенный для', 'выходить за рамки', 'приводя к'] },
+            { category: 'translation', categoryLabel: '🌍 Перевод EN → RU', prompt: 'manipulate', sub: 'Синонимы: control, manage, alter', answer: 'управлять, изменять, контролировать', distractors: ['выходить за рамки', 'постепенно расширялись', 'резко возрос'] },
+            { category: 'translation', categoryLabel: '🌍 Перевод EN → RU', prompt: 'water resources', sub: 'Синонимы: water supplies, sources of water', answer: 'водные ресурсы', distractors: ['спрос на воду, потребность в воде', 'политика управления водными ресурсами', 'человеческая цивилизация'] },
+            { category: 'translation', categoryLabel: '🌍 Перевод EN → RU', prompt: 'gradually expanded', sub: 'Синонимы: grew progressively, developed steadily', answer: 'постепенно расширялись', distractors: ['резко возрос', 'принесли значительную пользу', 'успевать за, соответствовать темпам'] },
+            { category: 'translation', categoryLabel: '🌍 Перевод EN → RU', prompt: 'leading to', sub: 'Синонимы: resulting in, giving rise to', answer: 'приводя к', distractors: ['тесно переплетённый с', 'предназначенный для', 'выходить за рамки'] },
+            { category: 'translation', categoryLabel: '🌍 Перевод EN → RU', prompt: 'industrial revolution', sub: 'Синоним: industrialisation', answer: 'промышленная революция', distractors: ['демографический взрыв', 'человеческая цивилизация', 'компенсация'] },
+            { category: 'translation', categoryLabel: '🌍 Перевод EN → RU', prompt: 'population explosion', sub: 'Синонимы: rapid population growth, population boom', answer: 'демографический взрыв', distractors: ['стремительно растущее население', 'промышленная революция', 'последствия'] },
+            { category: 'translation', categoryLabel: '🌍 Перевод EN → RU', prompt: 'demand for water', sub: 'Синонимы: water requirements, need for water', answer: 'спрос на воду, потребность в воде', distractors: ['водные ресурсы', 'политика управления водными ресурсами', 'беспрецедентный'] },
+            { category: 'translation', categoryLabel: '🌍 Перевод EN → RU', prompt: 'rose dramatically', sub: 'Синонимы: increased sharply, surged', answer: 'резко возрос', distractors: ['постепенно расширялись', 'вынужденный переселиться', 'подвергая опасности'] },
+            { category: 'translation', categoryLabel: '🌍 Перевод EN → RU', prompt: 'unprecedented', sub: 'Синонимы: unparalleled, never seen before', answer: 'беспрецедентный', distractors: ['последствия', 'компенсация', 'предназначенный для'] },
+            { category: 'translation', categoryLabel: '🌍 Перевод EN → RU', prompt: 'designed to', sub: 'Синонимы: intended to, developed to', answer: 'предназначенный для', distractors: ['приводя к', 'тесно переплетённый с', 'выходить за рамки'] },
+            { category: 'translation', categoryLabel: '🌍 Перевод EN → RU', prompt: 'brought great benefits', sub: 'Фраза из текста', answer: 'принесли значительную пользу', distractors: ['постепенно расширялись', 'успевать за, соответствовать темпам', 'резко возрос'] },
+            { category: 'translation', categoryLabel: '🌍 Перевод EN → RU', prompt: 'kept pace with', sub: 'Фраза из текста', answer: 'успевать за, соответствовать темпам', distractors: ['принесли значительную пользу', 'выходить за рамки', 'управлять, изменять, контролировать'] },
+            { category: 'translation', categoryLabel: '🌍 Перевод EN → RU', prompt: 'soaring populations', sub: 'Фраза из текста', answer: 'стремительно растущее население', distractors: ['демографический взрыв', 'человеческая цивилизация', 'промышленная революция'] }
+        ];
+
+        /* =========================================================
+           ПРИРОДНО-РОБОТИЗИРОВАННЫЕ ЗВУКИ (Web Audio API)
+        ========================================================= */
+        let audioCtx = null;
+        let isMuted = false;
+
+        function ensureAudio() {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+        }
+
+        function playTone(freq, duration, type = 'sine', vol = 0.11, slideTo = null) {
+            if (isMuted) return;
+            try {
+                ensureAudio();
+                const now = audioCtx.currentTime;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, now);
+                if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + duration);
+                gain.gain.setValueAtTime(vol, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(now);
+                osc.stop(now + duration);
+            } catch (e) {}
+        }
+
+        // Мягкий лесной перезвон / голос доброго робота
+        function soundCorrect() {
+            playTone(587.33, 0.22, 'sine', 0.12);
+            setTimeout(() => playTone(783.99, 0.25, 'sine', 0.12), 75);
+            setTimeout(() => playTone(1046.5, 0.35, 'triangle', 0.08), 150);
+        }
+
+        // Лёгкий деревянный стук при ошибке
+        function soundWrong() {
+            playTone(190, 0.11, 'triangle', 0.18, 95);
+            setTimeout(() => playTone(150, 0.13, 'triangle', 0.14, 75), 90);
+        }
+
+        // Нежные фанфары победы
+        function soundWin() {
+            const notes = [523.25, 659.25, 783.99, 987.77, 1046.5];
+            notes.forEach((n, i) => {
+                setTimeout(() => playTone(n, 0.45, 'sine', 0.12), i * 100);
+            });
+        }
+
+        /* =========================================================
+           ПЕРЕМЕШИВАНИЕ (Fisher-Yates)
+        ========================================================= */
+        function shuffle(array) {
+            const arr = array.slice();
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        /* =========================================================
+           СОСТОЯНИЕ ИГРЫ
+        ========================================================= */
+        let selectedMode = 'all';
+        let winSteps = 5;
+        let deck = [];
+        let deckIndex = 0;
+        let roundNumber = 1;
+
+        let ropePosition = 0;
+        let score1 = 0;
+        let score2 = 0;
+        let currentOptions = [];
+        let currentCorrectAnswer = '';
+        let questionLocked = false;
+        let freezeTimers = { 1: null, 2: null };
+        let frozen = { 1: false, 2: false };
+        let isGameActive = false;
+
+        const startScreen = document.getElementById('startScreen');
+        const gameScreen = document.getElementById('gameScreen');
+        const winModal = document.getElementById('winModal');
+        const homeBtn = document.getElementById('homeBtn');
+        const muteBtn = document.getElementById('muteBtn');
+
+        const ropeGroup = document.getElementById('ropeGroup');
+        const char1 = document.getElementById('char1');
+        const char2 = document.getElementById('char2');
+        const stepDots = document.getElementById('stepDots');
+
+        const score1El = document.getElementById('score1');
+        const score2El = document.getElementById('score2');
+        const roundInfoEl = document.getElementById('roundInfo');
+
+        const qCategoryEl = document.getElementById('qCategory');
+        const qPromptEl = document.getElementById('qPrompt');
+        const qSubEl = document.getElementById('qSub');
+        const questionCard = document.getElementById('questionCard');
+
+        const options1El = document.getElementById('options1');
+        const options2El = document.getElementById('options2');
+        const freeze1El = document.getElementById('freeze1');
+        const freeze2El = document.getElementById('freeze2');
+
+        /* Выбор режима */
+        document.querySelectorAll('.mode-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.mode-btn').forEach(b => {
+                    b.classList.remove('active', 'border-[#80ffdb]', 'bg-[#2ec4b6]/25');
+                    b.classList.add('border-white/15', 'bg-[#132c22]/50');
+                });
+                btn.classList.add('active', 'border-[#80ffdb]', 'bg-[#2ec4b6]/25');
+                btn.classList.remove('border-white/15', 'bg-[#132c22]/50');
+                selectedMode = btn.dataset.mode;
+            });
+        });
+
+        /* Выбор шагов */
+        document.querySelectorAll('.target-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.target-btn').forEach(b => {
+                    b.classList.remove('border-[#ffba08]', 'bg-[#f48c06]/30', 'font-black', 'text-white');
+                    b.classList.add('border-white/15', 'bg-[#132c22]/50', 'font-bold', 'text-emerald-100');
+                });
+                btn.classList.add('border-[#ffba08]', 'bg-[#f48c06]/30', 'font-black', 'text-white');
+                btn.classList.remove('border-white/15', 'bg-[#132c22]/50', 'font-bold', 'text-emerald-100');
+                winSteps = parseInt(btn.dataset.target, 10);
+            });
+        });
+
+        muteBtn.addEventListener('click', () => {
+            isMuted = !isMuted;
+            muteBtn.textContent = isMuted ? '🔇 Без звука' : '🔊 Звук';
+        });
+
+        document.getElementById('startBtn').addEventListener('click', startGame);
+        document.getElementById('replayBtn').addEventListener('click', startGame);
+        homeBtn.addEventListener('click', goToMenu);
+        document.getElementById('menuFromWinBtn').addEventListener('click', goToMenu);
+
+        function goToMenu() {
+            isGameActive = false;
+            clearFreezes();
+            winModal.classList.add('hidden');
+            gameScreen.classList.add('hidden');
+            homeBtn.classList.add('hidden');
+            startScreen.classList.remove('hidden');
+        }
+
+        function buildDeck() {
+            const filtered = selectedMode === 'all'
+                ? QUESTION_BANK
+                : QUESTION_BANK.filter(q => q.category === selectedMode);
+            return shuffle(filtered);
+        }
+
+        function startGame() {
+            ensureAudio();
+            deck = buildDeck();
+            deckIndex = 0;
+            roundNumber = 1;
+            ropePosition = 0;
+            score1 = 0;
+            score2 = 0;
+            isGameActive = true;
+            questionLocked = false;
+            clearFreezes();
+
+            score1El.textContent = '0';
+            score2El.textContent = '0';
+
+            winModal.classList.add('hidden');
+            startScreen.classList.add('hidden');
+            gameScreen.classList.remove('hidden');
+            homeBtn.classList.remove('hidden');
+
+            renderStepDots();
+            updateRopeVisual();
+            loadNextQuestion();
+        }
+
+        function renderStepDots() {
+            stepDots.innerHTML = '';
+            for (let i = -winSteps; i <= winSteps; i++) {
+                const dot = document.createElement('div');
+                let base = 'w-3 h-3 rounded-full transition-all duration-300 ';
+                if (i === 0) {
+                    base += 'bg-[#fff3b0] border border-[#f48c06] scale-110';
+                } else if (i < 0) {
+                    base += (ropePosition <= i)
+                        ? 'bg-[#80ffdb] scale-125 shadow-[0_0_10px_#80ffdb]'
+                        : 'bg-[#1b4332] border border-[#2ec4b6]/40';
+                } else {
+                    base += (ropePosition >= i)
+                        ? 'bg-[#ffba08] scale-125 shadow-[0_0_10px_#ffba08]'
+                        : 'bg-[#5c2a0d] border border-[#f48c06]/40';
+                }
+                dot.className = base;
+                stepDots.appendChild(dot);
+            }
+        }
+
+        function updateRopeVisual() {
+            const percent = (ropePosition / winSteps) * 33;
+            ropeGroup.style.transform = `translateX(${percent}%)`;
+            renderStepDots();
+        }
+
+        function clearFreezes() {
+            [1, 2].forEach(p => {
+                if (freezeTimers[p]) {
+                    clearTimeout(freezeTimers[p]);
+                    freezeTimers[p] = null;
+                }
+                frozen[p] = false;
+            });
+            freeze1El.classList.add('hidden');
+            freeze2El.classList.add('hidden');
+        }
+
+        function loadNextQuestion() {
+            if (!isGameActive) return;
+
+            if (deckIndex >= deck.length) {
+                deck = buildDeck();
+                deckIndex = 0;
+            }
+
+            const q = deck[deckIndex++];
+            currentCorrectAnswer = q.answer;
+            questionLocked = false;
+            clearFreezes();
+
+            const wrong = shuffle(q.distractors).slice(0, 3);
+            currentOptions = shuffle([q.answer, ...wrong]);
+
+            roundInfoEl.textContent = `Раунд ${roundNumber}`;
+            qCategoryEl.textContent = q.categoryLabel;
+            qPromptEl.textContent = q.prompt;
+            qSubEl.textContent = q.sub || '';
+
+            questionCard.classList.remove('animate-pop');
+            void questionCard.offsetWidth;
+            questionCard.classList.add('animate-pop');
+
+            renderPlayerOptions(1, options1El, ['A', 'S', 'D', 'F']);
+            renderPlayerOptions(2, options2El, ['J', 'K', 'L', ';']);
+        }
+
+        function renderPlayerOptions(player, container, keys) {
+            container.innerHTML = '';
+            const accentHover = player === 1
+                ? 'hover:border-[#80ffdb] hover:bg-[#e8faf5]'
+                : 'hover:border-[#f48c06] hover:bg-[#fff6e5]';
+            const badgeColor = player === 1
+                ? 'bg-[#1b4332] text-[#80ffdb] border-[#2ec4b6]/50'
+                : 'bg-[#5c2a0d] text-[#ffba08] border-[#f48c06]/50';
+
+            currentOptions.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.dataset.player = player;
+                btn.dataset.index = idx;
+                btn.className = `opt-btn w-full p-3 sm:p-3.5 rounded-2xl bg-[#f7f4eb]/95 border-2 border-[#b7c4b0]/70 ${accentHover} text-left flex items-center gap-3 text-sm sm:text-base font-bold text-[#1f3328] shadow-sm`;
+                btn.innerHTML = `
+                    <span class="shrink-0 w-7 h-7 rounded-xl border ${badgeColor} flex items-center justify-center text-xs font-black font-mono">${keys[idx]}</span>
+                    <span class="leading-snug">${opt}</span>
+                `;
+                btn.addEventListener('click', () => handleAnswer(player, idx, btn));
+                container.appendChild(btn);
+            });
+        }
+
+        function handleAnswer(player, optionIndex, btnEl) {
+            if (!isGameActive || questionLocked || frozen[player]) return;
+
+            const chosen = currentOptions[optionIndex];
+            const isCorrect = chosen === currentCorrectAnswer;
+
+            if (isCorrect) {
+                questionLocked = true;
+                soundCorrect();
+
+                document.querySelectorAll(`.opt-btn[data-index="${optionIndex}"]`).forEach(b => {
+                    b.classList.remove('border-[#b7c4b0]/70', 'bg-[#f7f4eb]/95');
+                    b.classList.add('border-[#2d6a4f]', 'bg-[#d8f3dc]', 'text-[#1b4332]', 'shadow-md');
+                });
+                btnEl.classList.add('scale-[1.02]');
+
+                if (player === 1) {
+                    ropePosition -= 1;
+                    score1 += 1;
+                    score1El.textContent = score1;
+                    char1.classList.remove('animate-pull-left');
+                    void char1.offsetWidth;
+                    char1.classList.add('animate-pull-left');
+                } else {
+                    ropePosition += 1;
+                    score2 += 1;
+                    score2El.textContent = score2;
+                    char2.classList.remove('animate-pull-right');
+                    void char2.offsetWidth;
+                    char2.classList.add('animate-pull-right');
+                }
+
+                updateRopeVisual();
+
+                if (Math.abs(ropePosition) >= winSteps) {
+                    setTimeout(() => showWin(player), 650);
+                } else {
+                    roundNumber += 1;
+                    setTimeout(loadNextQuestion, 850);
+                }
+            } else {
+                soundWrong();
+                frozen[player] = true;
+
+                btnEl.classList.remove('border-[#b7c4b0]/70');
+                btnEl.classList.add('border-[#d97706]', 'bg-[#fef3c7]', 'animate-shake');
+
+                const freezeOverlay = player === 1 ? freeze1El : freeze2El;
+                freezeOverlay.classList.remove('hidden');
+
+                freezeTimers[player] = setTimeout(() => {
+                    frozen[player] = false;
+                    freezeOverlay.classList.add('hidden');
+                    btnEl.classList.remove('border-[#d97706]', 'bg-[#fef3c7]', 'animate-shake');
+                    btnEl.classList.add('border-[#b7c4b0]/70');
+                }, 1500);
+            }
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (!isGameActive || questionLocked) return;
+            const key = e.key.toLowerCase();
+
+            const p1Map = { 'a': 0, 'ф': 0, '1': 0, 's': 1, 'ы': 1, '2': 1, 'd': 2, 'в': 2, '3': 2, 'f': 3, 'а': 3, '4': 3 };
+            const p2Map = { 'j': 0, 'о': 0, 'k': 1, 'л': 1, 'l': 2, 'д': 2, ';': 3, 'ж': 3 };
+
+            if (key in p1Map) {
+                const idx = p1Map[key];
+                const btn = options1El.children[idx];
+                if (btn) handleAnswer(1, idx, btn);
+            } else if (key in p2Map) {
+                const idx = p2Map[key];
+                const btn = options2El.children[idx];
+                if (btn) handleAnswer(2, idx, btn);
+            }
+        });
+
+        function showWin(winner) {
+            isGameActive = false;
+            soundWin();
+
+            const winTitle = document.getElementById('winTitle');
+            const winSub = document.getElementById('winSub');
+            document.getElementById('finalScore1').textContent = score1;
+            document.getElementById('finalScore2').textContent = score2;
+
+            if (winner === 1) {
+                winTitle.innerHTML = '<span class="text-[#0f766e]">Команда Роз</span> победила!';
+                winSub.textContent = 'Свет леса на вашей стороне! 🤖🌿';
+            } else {
+                winTitle.innerHTML = '<span class="text-[#c2410c]">Команда Финк</span> победила!';
+                winSub.textContent = 'Осенний лис перетянул лозу! 🦊🍂';
+            }
+
+            winModal.classList.remove('hidden');
+            spawnLeaves();
+        }
+
+        function spawnLeaves() {
+            const icons = ['🍃', '🍂', '🌿', '🌼', '✨'];
+            for (let i = 0; i < 42; i++) {
+                const leaf = document.createElement('div');
+                leaf.className = 'leaf-confetti';
+                leaf.textContent = icons[Math.floor(Math.random() * icons.length)];
+                leaf.style.left = Math.random() * 100 + 'vw';
+                leaf.style.fontSize = (Math.random() * 14 + 16) + 'px';
+                leaf.style.animationDuration = (Math.random() * 2 + 2.8) + 's';
+                leaf.style.animationDelay = (Math.random() * 0.6) + 's';
+                document.body.appendChild(leaf);
+                setTimeout(() => leaf.remove(), 5500);
+            }
+        }
+    </script>
+</body>
+</html>
